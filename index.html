@@ -21,20 +21,20 @@ h1{font-size:18px;margin:0}
 .brand small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
-.entry{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
-.entry-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.entry-top .name{flex:1;font-weight:600}
-.entry-top .name input{font-weight:600}
-.fields{display:grid;gap:8px}
-.fields.l{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fields.o{grid-template-columns:repeat(2,minmax(0,1fr))}
-.field label{display:block;font-size:11px;color:var(--mut);margin:0 0 4px;font-weight:600}
-input,textarea{width:100%;min-width:0;padding:10px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px;font-family:inherit}
+.grid-wrap{overflow-x:auto}
+.grid{min-width:680px}
+.ghead,.grow{display:grid;gap:6px;align-items:start;margin-bottom:6px}
+.ghead{font-size:12px;color:var(--mut);font-weight:700;padding:0 2px}
+.grow{padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+.grow.l{grid-template-columns:1.1fr .7fr .7fr .7fr .6fr 1.6fr 34px}
+.ghead.l{grid-template-columns:1.1fr .7fr .7fr .7fr .6fr 1.6fr 34px}
+.grow.o{grid-template-columns:1.3fr .8fr .8fr .6fr 1.8fr 34px}
+.ghead.o{grid-template-columns:1.3fr .8fr .8fr .6fr 1.8fr 34px}
+.cell-total{min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+input,textarea{width:100%;min-width:0;padding:10px 8px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:14px;font-family:inherit}
 input.n{text-align:center}
-textarea{resize:none;overflow:hidden;min-height:44px;line-height:1.45}
-.remarks-field{margin-top:8px}
-.row.h{display:none}
-.x{padding:6px 8px;color:var(--mut);border:1px solid var(--bd);background:var(--card);border-radius:8px;line-height:1}
+textarea{resize:none;overflow:hidden;min-height:42px;line-height:1.35}
+.x{padding:8px 0;color:var(--mut);border:1px solid var(--bd);background:var(--card);border-radius:8px;line-height:1;min-height:42px}
 button.add{width:100%;border-style:dashed;color:var(--ac);font-weight:600;margin:4px 0 10px;background:transparent}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .bar button{flex:1 1 140px;min-height:44px}
@@ -291,31 +291,29 @@ function exprHint(v){
 function lineTotal(r){ return num(r.a)+num(r.b)+num(r.c); }
 function otherTotal(r){ return num(r.op)+num(r.hp); }
 function form(){
- $('lines').innerHTML=S.l.map((r,i)=>{ const tot=lineTotal(r); return `<div class="entry" id="entry-l-${i}">
-  <div class="entry-top">
-    <div class="name"><input data-k="l" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Line name / no"></div>
-    <div class="card-total">Total: <b id="lt-${i}">${tot}</b></div>
+ $('lines').innerHTML=`<div class="grid-wrap"><div class="grid">
+  <div class="ghead l"><div>Line</div><div>R/M</div><div>OP/HP</div><div>HP</div><div>Total</div><div>Remarks</div><div></div></div>
+  ${S.l.map((r,i)=>{ const tot=lineTotal(r); return `<div class="grow l">
+    <div><input data-k="l" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Line"></div>
+    <div><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="a" value="${esc(r.a)}" placeholder="0"><div class="hint" id="hint-l-${i}-a">${esc(exprHint(r.a))}</div></div>
+    <div><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="b" value="${esc(r.b)}" placeholder="0"><div class="hint" id="hint-l-${i}-b">${esc(exprHint(r.b))}</div></div>
+    <div><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="c" value="${esc(r.c)}" placeholder="0"><div class="hint" id="hint-l-${i}-c">${esc(exprHint(r.c))}</div></div>
+    <div class="cell-total" id="lt-${i}">${tot}</div>
+    <div><textarea data-k="l" data-i="${i}" data-f="rem" rows="1" placeholder="Reason / remark...">${esc(r.rem||'')}</textarea></div>
     <button class="x" onclick="del('l',${i})" aria-label="Delete line">✕</button>
-  </div>
-  <div class="fields l">
-    <div class="field"><label>R/M</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="a" value="${esc(r.a)}" placeholder="0"><div class="hint" id="hint-l-${i}-a">${esc(exprHint(r.a))}</div></div>
-    <div class="field"><label>OP/HP</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="b" value="${esc(r.b)}" placeholder="0"><div class="hint" id="hint-l-${i}-b">${esc(exprHint(r.b))}</div></div>
-    <div class="field"><label>HP</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="c" value="${esc(r.c)}" placeholder="0"><div class="hint" id="hint-l-${i}-c">${esc(exprHint(r.c))}</div></div>
-  </div>
-  <div class="remarks-field field"><label>Remark (reason)</label><textarea data-k="l" data-i="${i}" data-f="rem" rows="1" placeholder="Line remark / karon...">${esc(r.rem||'')}</textarea></div>
- </div>`; }).join('');
- $('others').innerHTML=S.o.map((r,i)=>{ const tot=otherTotal(r); return `<div class="entry" id="entry-o-${i}">
-  <div class="entry-top">
-    <div class="name"><input data-k="o" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Section name"></div>
-    <div class="card-total">Total: <b id="ot-${i}">${tot}</b></div>
+  </div>`; }).join('')}
+ </div></div>`;
+ $('others').innerHTML=`<div class="grid-wrap"><div class="grid">
+  <div class="ghead o"><div>Section</div><div>OP</div><div>HP</div><div>Total</div><div>Remarks</div><div></div></div>
+  ${S.o.map((r,i)=>{ const tot=otherTotal(r); return `<div class="grow o">
+    <div><input data-k="o" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Section"></div>
+    <div><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="op" value="${esc(r.op)}" placeholder="0"><div class="hint" id="hint-o-${i}-op">${esc(exprHint(r.op))}</div></div>
+    <div><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="hp" value="${esc(r.hp)}" placeholder="0"><div class="hint" id="hint-o-${i}-hp">${esc(exprHint(r.hp))}</div></div>
+    <div class="cell-total" id="ot-${i}">${tot}</div>
+    <div><textarea data-k="o" data-i="${i}" data-f="rem" rows="1" placeholder="Reason / remark...">${esc(r.rem||'')}</textarea></div>
     <button class="x" onclick="del('o',${i})" aria-label="Delete row">✕</button>
-  </div>
-  <div class="fields o">
-    <div class="field"><label>OP</label><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="op" value="${esc(r.op)}" placeholder="0"><div class="hint" id="hint-o-${i}-op">${esc(exprHint(r.op))}</div></div>
-    <div class="field"><label>HP</label><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="hp" value="${esc(r.hp)}" placeholder="0"><div class="hint" id="hint-o-${i}-hp">${esc(exprHint(r.hp))}</div></div>
-  </div>
-  <div class="remarks-field field"><label>Remark (reason)</label><textarea data-k="o" data-i="${i}" data-f="rem" rows="1" placeholder="Section remark / karon...">${esc(r.rem||'')}</textarea></div>
- </div>`; }).join('');
+  </div>`; }).join('')}
+ </div></div>`;
  document.querySelectorAll('textarea[data-f="rem"]').forEach(autoGrow);
 }
 
@@ -324,7 +322,7 @@ function addRow(k,pos){
  const r=k=='l'?{n:'',a:'',b:'',c:'',rem:''}:{n:'',op:'',hp:'',rem:''};
  if(pos=='top')S[k].unshift(r);else S[k].push(r);
  form();draw();
- const rows=$(k=='l'?'lines':'others').querySelectorAll('.entry');
+ const rows=$(k=='l'?'lines':'others').querySelectorAll('.grow');
  const t=pos=='top'?rows[0]:rows[rows.length-1];
  if(t){const inp=t.querySelector('input'); if(inp) inp.focus(); t.scrollIntoView({block:'center',behavior:'smooth'})}
 }
@@ -455,20 +453,18 @@ function draw(){
  const lr=S.l.map(r=>{
   const s=num(r.a)+num(r.b)+num(r.c);
   const rem=(r.rem||'').trim();
-  const name = esc(r.n) + (rem?`<div style="font-size:10px;color:#555;margin-top:2px;line-height:1.3"><b>Remark:</b> ${esc(rem).replace(/\n/g,'<br>')}</div>`:'');
-  return `<tr><td>${name}</td><td>${pad(num(r.a))}</td><td>${pad(num(r.b))}</td><td>${pad(num(r.c))}</td><td><b>${s?s:''}</b></td></tr>`;
+  return `<tr><td>${esc(r.n)}</td><td>${pad(num(r.a))}</td><td>${pad(num(r.b))}</td><td>${pad(num(r.c))}</td><td><b>${s?s:''}</b></td><td style="text-align:left;font-size:11px">${esc(rem).replace(/\n/g,'<br>')}</td></tr>`;
  }).join('');
  const or=S.o.map(r=>{
   const s=num(r.op)+num(r.hp);
   const rem=(r.rem||'').trim();
-  const name = esc(r.n) + (rem?`<div style="font-size:10px;color:#555;margin-top:2px;line-height:1.3"><b>Remark:</b> ${esc(rem).replace(/\n/g,'<br>')}</div>`:'');
-  return `<tr><td>${name}</td><td>${r.op?pad(num(r.op)):''}</td><td>${r.hp?pad(num(r.hp)):''}</td><td><b>${s?s:''}</b></td></tr>`;
+  return `<tr><td>${esc(r.n)}</td><td>${r.op?pad(num(r.op)):''}</td><td>${r.hp?pad(num(r.hp)):''}</td><td><b>${s?s:''}</b></td><td style="text-align:left;font-size:11px">${esc(rem).replace(/\n/g,'<br>')}</td></tr>`;
  }).join('');
  $('report').innerHTML=`<div class="rh"><img src="${LOGO_SRC}" alt=""><h1>DS Fashion LTD</h1><div class="d"><small>Date</small><b>${fd(S.date)}</b></div></div><h3>Today Manpower Present Status</h3>
- <table><tr><th>Line</th><th>R/M</th><th>OP/HP</th><th>HP</th><th>Total</th></tr>${lr}
- <tr class="t"><td>Total</td><td>${t.a}</td><td>${t.b}</td><td>${t.c}</td><td>${t.lt}</td></tr></table>
- <table><tr><th>Others</th><th>OP</th><th>HP</th><th>Total</th></tr>${or}
- <tr class="t"><td>Total</td><td>${t.oo}</td><td>${t.oh}</td><td>${t.oo+t.oh}</td></tr></table>
+ <table><tr><th>Line</th><th>R/M</th><th>OP/HP</th><th>HP</th><th>Total</th><th>Remarks</th></tr>${lr}
+ <tr class="t"><td>Total</td><td>${t.a}</td><td>${t.b}</td><td>${t.c}</td><td>${t.lt}</td><td></td></tr></table>
+ <table><tr><th>Others</th><th>OP</th><th>HP</th><th>Total</th><th>Remarks</th></tr>${or}
+ <tr class="t"><td>Total</td><td>${t.oo}</td><td>${t.oh}</td><td>${t.oo+t.oh}</td><td></td></tr></table>
  <div class="sum"><div>OP<b>${t.OP}</b></div><div>HP<b>${t.HP}</b></div><div class="g">Grand Total<b>${t.T}</b></div></div>`;
  // sticky totals
  const so=$('stOP'), sh=$('stHP'), st=$('stT');
@@ -547,26 +543,28 @@ function wrapText(g, text, maxW){
  return out.length?out:[''];
 }
 function cv(){
- const t=calc(),W=420,RH=24,base=16;
+ const t=calc(),W=520,RH=24,base=16;
  const tb=[
-  {h:['Line','R/M','OP/HP','HP','Total'],f:[.30,.16,.18,.16,.20],
-   r:S.l.map(r=>{const s=num(r.a)+num(r.b)+num(r.c);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[pad(num(r.a)),pad(num(r.b)),pad(num(r.c)),s||'']};}),
-   t:{name:'Total',rem:'',vals:[t.a,t.b,t.c,t.lt]}},
-  {h:['Others','OP','HP','Total'],f:[.46,.18,.18,.18],
-   r:S.o.map(r=>{const s=num(r.op)+num(r.hp);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[r.op?pad(num(r.op)):'',r.hp?pad(num(r.hp)):'',s||'']};}),
-   t:{name:'Total',rem:'',vals:[t.oo,t.oh,t.oo+t.oh]}}
+  {h:['Line','R/M','OP/HP','HP','Total','Remarks'],f:[.18,.10,.12,.10,.10,.40],
+   r:S.l.map(r=>{const s=num(r.a)+num(r.b)+num(r.c);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[pad(num(r.a)),pad(num(r.b)),pad(num(r.c)),s||'', (r.rem||'').trim()]};}),
+   t:{name:'Total',rem:'',vals:[t.a,t.b,t.c,t.lt,'']}},
+  {h:['Others','OP','HP','Total','Remarks'],f:[.28,.12,.12,.12,.36],
+   r:S.o.map(r=>{const s=num(r.op)+num(r.hp);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[r.op?pad(num(r.op)):'',r.hp?pad(num(r.hp)):'',s||'', (r.rem||'').trim()]};}),
+   t:{name:'Total',rem:'',vals:[t.oo,t.oh,t.oo+t.oh,'']}}
  ];
  const measure=document.createElement('canvas').getContext('2d');
  function rowH(T,row,isHeader,isTotal){
   if(isHeader) return RH;
   const nameW = (W-32)*T.f[0] - 12;
+  const remW = (W-32)*T.f[T.f.length-1] - 12;
   measure.font = (isTotal?'bold ':'')+'13px Arial';
   const nameLines = wrapText(measure, row.name||'', nameW);
-  let h = Math.max(RH, 8 + nameLines.length*14);
-  if(row.rem){
-    measure.font='10px Arial';
-    const remLines = wrapText(measure, 'Remark: '+row.rem, nameW);
-    h = Math.max(h, 8 + nameLines.length*14 + 4 + remLines.length*12);
+  let h = Math.max(RH, 8 + nameLines.length*14 + 8);
+  const remText = (row.rem||'').trim();
+  if(remText){
+    measure.font='11px Arial';
+    const remLines = wrapText(measure, remText, remW);
+    h = Math.max(h, 8 + remLines.length*13 + 8);
   }
   return h;
  }
@@ -600,23 +598,18 @@ function cv(){
     g.fillStyle=isH?'#e8eef0':isT?'#f3f3f3':'#fff';g.fillRect(x,y,cw,rh);
     g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(x,y,cw,rh);
     g.fillStyle='#111';
-    if(ci===0 && !isH){
-     const nameW=cw-12;
+    const isRemarkCol = ci === cells.length-1;
+    if(!isH && (ci===0 || isRemarkCol)){
+     const tw=cw-12;
      g.textAlign='left'; g.textBaseline='top';
-     g.font=(isT?'bold ':'')+'13px Arial';
-     const nameLines=wrapText(g, String(cell||''), nameW);
+     g.font=(ci===0 && isT)?'bold 13px Arial':'11px Arial';
+     if(ci===0) g.font=(isT?'bold ':'')+'13px Arial';
+     const lines=wrapText(g, String(cell||''), tw);
      let ty=y+6;
-     nameLines.forEach(line=>{ g.fillText(line,x+6,ty); ty+=14; });
-     if(it.data.rem){
-      g.font='10px Arial'; g.fillStyle='#555';
-      const remLines=wrapText(g,'Remark: '+it.data.rem, nameW);
-      ty+=2;
-      remLines.forEach(line=>{ g.fillText(line,x+6,ty); ty+=12; });
-      g.fillStyle='#111';
-     }
+     lines.forEach(line=>{ g.fillText(line,x+6,ty); ty += (ci===0?14:13); });
      g.textBaseline='middle';
     } else {
-     g.font=((isH||isT)?'bold ':'')+'13px Arial';
+     g.font=((isH||isT)?'bold ':'')+'12px Arial';
      g.textAlign=ci?'center':'left'; g.textBaseline='middle';
      g.fillText(String(cell!=null?cell:''),ci?x+cw/2:x+6,y+rh/2);
     }
