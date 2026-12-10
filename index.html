@@ -21,12 +21,26 @@ h1{font-size:18px;margin:0}
 .brand small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
-.row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 28px;gap:6px;margin-bottom:6px;align-items:center}
-.row.o{grid-template-columns:1.5fr 1fr 1fr 28px}
-.row.h{font-size:12px;color:var(--mut);font-weight:600}
-input,textarea{width:100%;min-width:0;padding:9px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit}
+.entry{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
+.entry-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.entry-top .name{flex:1;font-weight:600}
+.entry-top .name input{font-weight:600}
+.fields{display:grid;gap:8px}
+.fields.l{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fields.o{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field label{display:block;font-size:11px;color:var(--mut);margin:0 0 4px;font-weight:600}
+input,textarea{width:100%;min-width:0;padding:10px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px;font-family:inherit}
 input.n{text-align:center}
-textarea{resize:none;overflow:hidden;min-height:72px;line-height:1.45}
+textarea{resize:none;overflow:hidden;min-height:44px;line-height:1.45}
+.remarks-field{margin-top:8px}
+.row.h{display:none}
+.x{padding:6px 8px;color:var(--mut);border:1px solid var(--bd);background:var(--card);border-radius:8px;line-height:1}
+button.add{width:100%;border-style:dashed;color:var(--ac);font-weight:600;margin:4px 0 10px;background:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.bar button{flex:1 1 140px;min-height:44px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:6px 0 14px}
+.brand h1{font-size:22px;font-weight:800;line-height:1.1;letter-spacing:.01em}
+.brand small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
 button.add{width:100%;border-style:dashed;color:var(--ac);font-weight:600;margin:4px 0 8px}
@@ -100,12 +114,6 @@ button.add{width:100%;border-style:dashed;color:var(--ac);font-weight:600;margin
   <div id="others"></div>
   <button class="add" onclick="addRow('o','bottom')">↓ Niche row add</button>
   <p style="font-size:12px;color:var(--mut);margin:8px 0 0">Extra-r moto jog korte hole 12+12 likhte paro, auto jog hobe.</p>
-</div>
-
-<div class="card">
-  <h2>Remarks</h2>
-  <textarea id="remarks" rows="3" placeholder="Kono karon / note thakle ekhane likhun..."></textarea>
-  <p style="font-size:12px;color:var(--mut);margin:6px 0 0">Remarks boro hole box auto boro hobe.</p>
 </div>
 
 <div class="bar" style="margin-bottom:12px">
@@ -186,18 +194,17 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 function msg(){return "Dear sir\nToday's Manpower Present Status."}
 
 const dflt=()=>({date:today(),
- l:['01','02','03','04','05','06','07+08'].map(n=>({n,a:'',b:'',c:''})),
- o:[['Size set'],['Alter'],['Piping'],['AESN'],['Heat seal'],['Extra']].map(x=>({n:x[0],op:'',hp:''})),
- remarks:''});
+ l:['01','02','03','04','05','06','07+08'].map(n=>({n,a:'',b:'',c:'',rem:''})),
+ o:[['Size set'],['Alter'],['Piping'],['AESN'],['Heat seal'],['Extra']].map(x=>({n:x[0],op:'',hp:'',rem:''}))});
 
 let S;
 try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
 if(!S||!S.l||!S.o)S=dflt();
 
-/* Purono data-te op/hp ba n undefined thakle thik kora */
-S.l = (S.l||[]).map(r=>({n:r?.n||'', a:r?.a||'', b:r?.b||'', c:r?.c||''}));
-S.o = (S.o||[]).map(r=>(typeof r==='string'?{n:r,op:'',hp:''}:{n:r?.n||'', op:r?.op||'', hp:r?.hp||''}));
-if(typeof S.remarks!=='string') S.remarks='';
+/* Purono data migrate/thik kora */
+S.l = (S.l||[]).map(r=>({n:r?.n||'', a:r?.a||'', b:r?.b||'', c:r?.c||'', rem:r?.rem||''}));
+S.o = (S.o||[]).map(r=>(typeof r==='string'?{n:r,op:'',hp:'',rem:''}:{n:r?.n||'', op:r?.op||'', hp:r?.hp||'', rem:r?.rem||''}));
+delete S.remarks;
 
 S.date=today();
 let opened=today();
@@ -207,36 +214,50 @@ const pad=n=>n?String(n).padStart(2,'0'):'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 
-function autoGrow(el){if(!el)return;el.style.height='auto';el.style.height=Math.max(72,el.scrollHeight)+'px';}
+function autoGrow(el){if(!el)return;el.style.height='auto';el.style.height=Math.max(44,el.scrollHeight)+'px';}
 function form(){
- $('lines').innerHTML='<div class="row h"><span>Line</span><span>R/M</span><span>OP/HP</span><span>HP</span><span></span></div>'+
- S.l.map((r,i)=>`<div class="row"><input data-k="l" data-i="${i}" data-f="n" value="${esc(r.n)}">`+
- ['a','b','c'].map(f=>`<input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="${f}" value="${esc(r[f])}">`).join('')+
- `<button class="x" onclick="del('l',${i})">✕</button></div>`).join('');
- $('others').innerHTML='<div class="row o h"><span>Section</span><span>OP</span><span>HP</span><span></span></div>'+
- S.o.map((r,i)=>`<div class="row o"><input data-k="o" data-i="${i}" data-f="n" value="${esc(r.n)}">`+
- ['op','hp'].map(f=>`<input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="${f}" value="${esc(r[f])}">`).join('')+
- `<button class="x" onclick="del('o',${i})">✕</button></div>`).join('');
- const rm=$('remarks'); if(rm){rm.value=S.remarks||''; autoGrow(rm);}
+ $('lines').innerHTML=S.l.map((r,i)=>`<div class="entry">
+  <div class="entry-top">
+    <div class="name"><input data-k="l" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Line name / no"></div>
+    <button class="x" onclick="del('l',${i})" aria-label="Delete line">✕</button>
+  </div>
+  <div class="fields l">
+    <div class="field"><label>R/M</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="a" value="${esc(r.a)}" placeholder="0"></div>
+    <div class="field"><label>OP/HP</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="b" value="${esc(r.b)}" placeholder="0"></div>
+    <div class="field"><label>HP</label><input class="n" inputmode="text" data-k="l" data-i="${i}" data-f="c" value="${esc(r.c)}" placeholder="0"></div>
+  </div>
+  <div class="remarks-field field"><label>Remark (reason)</label><textarea data-k="l" data-i="${i}" data-f="rem" rows="1" placeholder="Line remark / karon...">${esc(r.rem||'')}</textarea></div>
+ </div>`).join('');
+ $('others').innerHTML=S.o.map((r,i)=>`<div class="entry">
+  <div class="entry-top">
+    <div class="name"><input data-k="o" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Section name"></div>
+    <button class="x" onclick="del('o',${i})" aria-label="Delete row">✕</button>
+  </div>
+  <div class="fields o">
+    <div class="field"><label>OP</label><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="op" value="${esc(r.op)}" placeholder="0"></div>
+    <div class="field"><label>HP</label><input class="n" inputmode="text" data-k="o" data-i="${i}" data-f="hp" value="${esc(r.hp)}" placeholder="0"></div>
+  </div>
+  <div class="remarks-field field"><label>Remark (reason)</label><textarea data-k="o" data-i="${i}" data-f="rem" rows="1" placeholder="Section remark / karon...">${esc(r.rem||'')}</textarea></div>
+ </div>`).join('');
+ document.querySelectorAll('textarea[data-f="rem"]').forEach(autoGrow);
 }
 
 /* pos = 'top' (list-er shurute) ba 'bottom' (list-er shesh-e) */
 function addRow(k,pos){
- const r=k=='l'?{n:'',a:'',b:'',c:''}:{n:'',op:'',hp:''};
+ const r=k=='l'?{n:'',a:'',b:'',c:'',rem:''}:{n:'',op:'',hp:'',rem:''};
  if(pos=='top')S[k].unshift(r);else S[k].push(r);
  form();draw();
- const rows=$(k=='l'?'lines':'others').querySelectorAll('.row:not(.h)');
+ const rows=$(k=='l'?'lines':'others').querySelectorAll('.entry');
  const t=pos=='top'?rows[0]:rows[rows.length-1];
- if(t){t.querySelector('input').focus();t.scrollIntoView({block:'center',behavior:'smooth'})}
+ if(t){const inp=t.querySelector('input'); if(inp) inp.focus(); t.scrollIntoView({block:'center',behavior:'smooth'})}
 }
 function del(k,i){S[k].splice(i,1);form();draw()}
 
-/* Reset: shob number faka korbe kintu nam gulo thakbe */
+/* Reset: shob number/remark faka korbe kintu nam gulo thakbe */
 function reset(){
  S={date:today(),
-  l:S.l.map(r=>({n:r.n||'',a:'',b:'',c:''})),
-  o:S.o.map(r=>({n:r.n||'',op:'',hp:''})),
-  remarks:''};
+  l:S.l.map(r=>({n:r.n||'',a:'',b:'',c:'',rem:''})),
+  o:S.o.map(r=>({n:r.n||'',op:'',hp:'',rem:''}))};
  opened=today();
  $('date').value=S.date;form();draw();
 }
@@ -249,24 +270,35 @@ function fd(d){const p=(d||'').split('-');return p.length==3?`${p[2]}/${p[1]}/${
 
 function draw(){
  const t=calc();
- const lr=S.l.map(r=>{const s=num(r.a)+num(r.b)+num(r.c);return `<tr><td>${esc(r.n)}</td><td>${pad(num(r.a))}</td><td>${pad(num(r.b))}</td><td>${pad(num(r.c))}</td><td><b>${s?s:''}</b></td></tr>`}).join('');
- const or=S.o.map(r=>{const s=num(r.op)+num(r.hp);return `<tr><td>${esc(r.n)}</td><td>${r.op?pad(num(r.op)):''}</td><td>${r.hp?pad(num(r.hp)):''}</td><td><b>${s?s:''}</b></td></tr>`}).join('');
- const rem = (S.remarks||'').trim();
- const remHtml = rem ? `<div style="margin-top:10px;border:1px solid #333;border-radius:6px;padding:8px;font-size:12px;line-height:1.45;text-align:left"><b>Remarks:</b> ${esc(rem).replace(/\n/g,'<br>')}</div>` : '';
+ const lr=S.l.map(r=>{
+  const s=num(r.a)+num(r.b)+num(r.c);
+  const rem=(r.rem||'').trim();
+  const name = esc(r.n) + (rem?`<div style="font-size:10px;color:#555;margin-top:2px;line-height:1.3"><b>Remark:</b> ${esc(rem).replace(/\n/g,'<br>')}</div>`:'');
+  return `<tr><td>${name}</td><td>${pad(num(r.a))}</td><td>${pad(num(r.b))}</td><td>${pad(num(r.c))}</td><td><b>${s?s:''}</b></td></tr>`;
+ }).join('');
+ const or=S.o.map(r=>{
+  const s=num(r.op)+num(r.hp);
+  const rem=(r.rem||'').trim();
+  const name = esc(r.n) + (rem?`<div style="font-size:10px;color:#555;margin-top:2px;line-height:1.3"><b>Remark:</b> ${esc(rem).replace(/\n/g,'<br>')}</div>`:'');
+  return `<tr><td>${name}</td><td>${r.op?pad(num(r.op)):''}</td><td>${r.hp?pad(num(r.hp)):''}</td><td><b>${s?s:''}</b></td></tr>`;
+ }).join('');
  $('report').innerHTML=`<div class="rh"><img src="${LOGO_SRC}" alt=""><h1>DS Fashion LTD</h1><div class="d"><small>Date</small><b>${fd(S.date)}</b></div></div><h3>Today Manpower Present Status</h3>
  <table><tr><th>Line</th><th>R/M</th><th>OP/HP</th><th>HP</th><th>Total</th></tr>${lr}
  <tr class="t"><td>Total</td><td>${t.a}</td><td>${t.b}</td><td>${t.c}</td><td>${t.lt}</td></tr></table>
  <table><tr><th>Others</th><th>OP</th><th>HP</th><th>Total</th></tr>${or}
  <tr class="t"><td>Total</td><td>${t.oo}</td><td>${t.oh}</td><td>${t.oo+t.oh}</td></tr></table>
- <div class="sum"><div>OP<b>${t.OP}</b></div><div>HP<b>${t.HP}</b></div><div class="g">Grand Total<b>${t.T}</b></div></div>${remHtml}`;
+ <div class="sum"><div>OP<b>${t.OP}</b></div><div>HP<b>${t.HP}</b></div><div class="g">Grand Total<b>${t.T}</b></div></div>`;
  save();
 }
 
 document.addEventListener('input',e=>{
  const d=e.target.dataset;
  if(e.target.id=='date'){S.date=e.target.value;draw();return}
- if(e.target.id=='remarks'){S.remarks=e.target.value;autoGrow(e.target);draw();return}
- if(d&&d.k){S[d.k][d.i][d.f]=e.target.value;draw()}
+ if(d&&d.k){
+  S[d.k][d.i][d.f]=e.target.value;
+  if(d.f==='rem') autoGrow(e.target);
+  draw();
+ }
 });
 
 document.addEventListener('visibilitychange',()=>{
@@ -283,7 +315,6 @@ function wrapText(g, text, maxW){
   else line=test;
  });
  if(line) lines.push(line);
- // handle very long single tokens
  const out=[];
  lines.forEach(l=>{
   if(g.measureText(l).width<=maxW){out.push(l);return;}
@@ -297,30 +328,37 @@ function wrapText(g, text, maxW){
  return out.length?out:[''];
 }
 function cv(){
- const t=calc(),W=420,RH=24;
+ const t=calc(),W=420,RH=24,base=16;
  const tb=[
-  {h:['Line','R/M','OP/HP','HP','Total'],f:[.28,.18,.18,.18,.18],
-   r:S.l.map(r=>{const s=num(r.a)+num(r.b)+num(r.c);return[r.n||'',pad(num(r.a)),pad(num(r.b)),pad(num(r.c)),s||'']}),
-   t:['Total',t.a,t.b,t.c,t.lt]},
+  {h:['Line','R/M','OP/HP','HP','Total'],f:[.30,.16,.18,.16,.20],
+   r:S.l.map(r=>{const s=num(r.a)+num(r.b)+num(r.c);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[pad(num(r.a)),pad(num(r.b)),pad(num(r.c)),s||'']};}),
+   t:{name:'Total',rem:'',vals:[t.a,t.b,t.c,t.lt]}},
   {h:['Others','OP','HP','Total'],f:[.46,.18,.18,.18],
-   r:S.o.map(r=>{const s=num(r.op)+num(r.hp);return[r.n||'',r.op?pad(num(r.op)):'',r.hp?pad(num(r.hp)):'',s||'']}),
-   t:['Total',t.oo,t.oh,t.oo+t.oh]}
+   r:S.o.map(r=>{const s=num(r.op)+num(r.hp);return {name:r.n||'', rem:(r.rem||'').trim(), vals:[r.op?pad(num(r.op)):'',r.hp?pad(num(r.hp)):'',s||'']};}),
+   t:{name:'Total',rem:'',vals:[t.oo,t.oh,t.oo+t.oh]}}
  ];
- const rem=(S.remarks||'').trim();
- // pre-measure remarks height
- let remLines=[]; const remW=W-32-16; const remLH=16;
  const measure=document.createElement('canvas').getContext('2d');
- measure.font='12px Arial';
- if(rem){
-  rem.split(/\n/).forEach((para,idx,arr)=>{
-    const ls=wrapText(measure, para, remW);
-    remLines.push(...ls);
-    // keep intentional blank line between paragraphs? skip extra
-  });
-  if(!remLines.length) remLines=[''];
+ function rowH(T,row,isHeader,isTotal){
+  if(isHeader) return RH;
+  const nameW = (W-32)*T.f[0] - 12;
+  measure.font = (isTotal?'bold ':'')+'13px Arial';
+  const nameLines = wrapText(measure, row.name||'', nameW);
+  let h = Math.max(RH, 8 + nameLines.length*14);
+  if(row.rem){
+    measure.font='10px Arial';
+    const remLines = wrapText(measure, 'Remark: '+row.rem, nameW);
+    h = Math.max(h, 8 + nameLines.length*14 + 4 + remLines.length*12);
+  }
+  return h;
  }
- const remH = rem ? (18 + remLines.length*remLH + 14) : 0;
- const H=108+tb.reduce((a,x)=>a+(x.r.length+1+(x.t?1:0))*RH+12,0)+72+remH + (rem?10:0);
+ const rowsInfo = tb.map(T=>{
+  const items=[];
+  items.push({type:'h',h:RH});
+  T.r.forEach(r=>items.push({type:'r',data:r,h:rowH(T,r,false,false)}));
+  items.push({type:'t',data:T.t,h:rowH(T,T.t,false,true)});
+  return {T,items,totalH:items.reduce((a,x)=>a+x.h,0)};
+ });
+ const H = 108 + rowsInfo.reduce((a,x)=>a+x.totalH+12,0) + 72;
  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
  const g=c.getContext('2d');g.scale(2,2);
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';g.textAlign='center';
@@ -332,38 +370,50 @@ function cv(){
  g.fillStyle='#0f766e';g.fillRect(16,72,W-32,3);
  g.textAlign='center';g.fillStyle='#111';g.font='bold 16px Arial';g.fillText('Today Manpower Present Status',W/2,92);
  let y=108;
- tb.forEach(T=>{
-  const w=W-32,rows=[T.h,...T.r];if(T.t)rows.push(T.t);
-  rows.forEach((row,ri)=>{
-   let x=16;const bold=ri==0||(T.t&&ri==rows.length-1);
-   row.forEach((cell,ci)=>{
+ rowsInfo.forEach(({T,items})=>{
+  const w=W-32;
+  items.forEach((it)=>{
+   let x=16; const rh=it.h;
+   const isH=it.type==='h', isT=it.type==='t';
+   const cells = isH ? T.h : [it.data.name, ...it.data.vals];
+   cells.forEach((cell,ci)=>{
     const cw=w*T.f[ci];
-    g.fillStyle=ri==0?'#e8eef0':(T.t&&ri==rows.length-1)?'#f3f3f3':'#fff';g.fillRect(x,y,cw,RH);
-    g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(x,y,cw,RH);
-    g.fillStyle='#111';g.font=(bold?'bold ':'')+'13px Arial';
-    g.textAlign=ci?'center':'left';g.fillText(String(cell!=null?cell:''),ci?x+cw/2:x+6,y+RH/2);
-    x+=cw});
-   y+=RH});
-  y+=12});
+    g.fillStyle=isH?'#e8eef0':isT?'#f3f3f3':'#fff';g.fillRect(x,y,cw,rh);
+    g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(x,y,cw,rh);
+    g.fillStyle='#111';
+    if(ci===0 && !isH){
+     const nameW=cw-12;
+     g.textAlign='left'; g.textBaseline='top';
+     g.font=(isT?'bold ':'')+'13px Arial';
+     const nameLines=wrapText(g, String(cell||''), nameW);
+     let ty=y+6;
+     nameLines.forEach(line=>{ g.fillText(line,x+6,ty); ty+=14; });
+     if(it.data.rem){
+      g.font='10px Arial'; g.fillStyle='#555';
+      const remLines=wrapText(g,'Remark: '+it.data.rem, nameW);
+      ty+=2;
+      remLines.forEach(line=>{ g.fillText(line,x+6,ty); ty+=12; });
+      g.fillStyle='#111';
+     }
+     g.textBaseline='middle';
+    } else {
+     g.font=((isH||isT)?'bold ':'')+'13px Arial';
+     g.textAlign=ci?'center':'left'; g.textBaseline='middle';
+     g.fillText(String(cell!=null?cell:''),ci?x+cw/2:x+6,y+rh/2);
+    }
+    x+=cw;
+   });
+   y+=rh;
+  });
+  y+=12;
+ });
  const bw=(W-32-12)/3;
  [['OP',t.OP],['HP',t.HP],['Grand Total',t.T]].forEach((b,i)=>{
   const x=16+i*(bw+6),l=i==2;
   g.fillStyle=l?'#0f766e':'#fff';g.fillRect(x,y,bw,56);
   g.strokeStyle='#0f766e';g.lineWidth=2;g.strokeRect(x,y,bw,56);
-  g.fillStyle=l?'#fff':'#111';g.textAlign='center';g.font='12px Arial';g.fillText(b[0],x+bw/2,y+16);
+  g.fillStyle=l?'#fff':'#111';g.textAlign='center';g.textBaseline='middle';g.font='12px Arial';g.fillText(b[0],x+bw/2,y+16);
   g.font='bold 20px Arial';g.fillText(String(b[1]),x+bw/2,y+38)});
- y += 56;
- if(rem){
-  y += 10;
-  g.fillStyle='#fff';g.strokeStyle='#333';g.lineWidth=1;
-  g.fillRect(16,y,W-32,remH); g.strokeRect(16,y,W-32,remH);
-  g.textAlign='left';g.textBaseline='top';g.fillStyle='#111';g.font='bold 12px Arial';
-  g.fillText('Remarks:',24,y+8);
-  g.font='12px Arial';g.fillStyle='#111';
-  let ty=y+8+18;
-  remLines.forEach(line=>{ g.fillText(line,24,ty); ty+=remLH; });
-  g.textBaseline='middle';
- }
  return c}
 
 async function act(mode){
@@ -386,7 +436,7 @@ async function act(mode){
 
 $('hlogo').src=LOGO_SRC;
 $('date').value=S.date;form();draw();
-window.addEventListener('resize',()=>{const rm=$('remarks'); if(rm) autoGrow(rm);});
+window.addEventListener('resize',()=>{document.querySelectorAll('textarea[data-f="rem"]').forEach(autoGrow);});
 </script>
 <script>
 let deferredPrompt=null;
